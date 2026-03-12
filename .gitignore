@@ -1,6 +1,17 @@
-# 忽略所有的 __pycache__ 目录（无论它在哪个层级）
+node_modules/
+dist/
+# 忽略所有目录下的 __pycache__ 文件夹
 __pycache__/
-*.pyc
 
-# 忽略 output 目录
-output/
+*.pyc
+.env
+
+.idea
+front/package-lock.json
+backend/.venv/
+backend/app/data/files
+.claude/
+.playwright-mcp/
+backend/venv/
+backend/.env
+uploads

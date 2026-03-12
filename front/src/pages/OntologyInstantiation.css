@@ -1,0 +1,227 @@
+.ontology-instantiation {
+    height: 100%;
+}
+
+.instantiation-card {
+    display: flex;
+    flex-direction: column;
+    padding: 0 !important;
+    overflow: hidden;
+}
+
+.instantiation-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--surface) 0%, var(--surface-muted) 100%);
+}
+
+.inst-toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.inst-toolbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px 14px;
+    flex-wrap: wrap;
+    min-width: 0;
+    margin-left: auto;
+    justify-content: flex-end;
+}
+
+.inst-query-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border: 1px solid #d4deee;
+    border-radius: 10px;
+    background: #f5f9ff;
+}
+
+.inst-question-select select {
+    min-width: 280px;
+    max-width: 420px;
+    font-size: 13px;
+}
+
+.inst-hop-select select {
+    min-width: 90px;
+    font-size: 13px;
+}
+
+.inst-tag.bp5-tag {
+    background: #eef4ff !important;
+    border-color: #c4d6f4 !important;
+    color: #23446f !important;
+    font-weight: 600;
+}
+
+.inst-tag-question.bp5-tag {
+    max-width: 320px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.instantiation-content {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+}
+
+.instantiation-canvas-wrap {
+    flex: 1;
+    position: relative;
+    background: #ffffff;
+}
+
+.instantiation-canvas {
+    width: 100%;
+    height: 100%;
+}
+
+.inst-loading-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.72);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--text-muted);
+    z-index: 2;
+}
+
+.inst-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--text-subtle);
+}
+
+.instantiation-side-panel {
+    width: 320px;
+    border-left: 1px solid var(--border);
+    background: var(--surface);
+    padding: 14px 14px 10px;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+.inst-side-empty {
+    margin-top: 10px;
+    color: var(--text-subtle);
+    font-size: 13px;
+}
+
+.inst-side-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.inst-side-tag.bp5-tag {
+    width: fit-content;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.inst-side-kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    border-bottom: 1px dashed #d4deea;
+    padding-bottom: 6px;
+}
+
+.inst-side-kv span {
+    color: var(--text-subtle);
+}
+
+.inst-side-kv strong {
+    color: var(--text);
+    max-width: 66%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.inst-side-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.inst-side-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 7px 8px;
+    border: 1px solid #d8e0ea;
+    border-radius: 8px;
+    background: #f8fbff;
+}
+
+.inst-side-item span {
+    color: #51627c;
+    font-size: 12px;
+}
+
+.inst-side-item strong {
+    color: #1d2e47;
+    font-size: 13px;
+    word-break: break-word;
+}
+
+@media (max-width: 960px) {
+    .inst-query-controls {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .inst-toolbar-left {
+        width: 100%;
+    }
+
+    .inst-toolbar-meta {
+        width: 100%;
+        margin-left: 0;
+        justify-content: flex-start;
+    }
+
+    .inst-question-select select {
+        min-width: 180px;
+        max-width: 100%;
+    }
+
+    .instantiation-content {
+        flex-direction: column;
+    }
+
+    .instantiation-side-panel {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        max-height: 220px;
+    }
+
+    .instantiation-canvas-wrap {
+        min-height: 430px;
+    }
+}

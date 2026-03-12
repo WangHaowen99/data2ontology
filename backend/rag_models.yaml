@@ -1,0 +1,24 @@
+# RAG Embedding Model Configuration
+# Only models listed here will appear in the RAG Knowledge Base UI.
+#
+# Global Defaults:
+default_api_url: "https://api.siliconflow.cn/v1"
+default_api_key: "sk-thsrpgxygkutbnsxudspblprqenzqgggbphdpmmushlwykdj"
+
+# Fields per model:
+#   name        - Display name shown in the UI dropdown
+#   model_id    - Exact model identifier sent to the embedding API
+#   api_url     - (Optional) Override the global default_api_url
+#   api_key     - (Optional) Override the global default_api_key
+#   description - Short description shown as tooltip in the UI
+
+models:
+  - name: "BAAI/bge-m3 (推荐)"
+    model_id: "BAAI/bge-m3"
+    description: "阿里开源多语言嵌入模型，支持中英文，由硅基流动提供"
+  - name: "BAAI/bge-large-zh-v1.5"
+    model_id: "BAAI/bge-large-zh-v1.5"
+    description: "专为中文优化的大型嵌入模型"
+  - name: "BAAI/bge-large-en-v1.5"
+    model_id: "BAAI/bge-large-en-v1.5"
+    description: "专为英文优化的大型嵌入模型"

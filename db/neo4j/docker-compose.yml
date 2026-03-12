@@ -1,0 +1,14 @@
+services:
+  neo4j:
+    image: neo4j:latest
+    volumes:
+        - /home/zhujunjie/neo4j-docker/logs:/logs
+        - /home/zhujunjie/neo4j-docker/config:/config
+        - /home/zhujunjie/neo4j-docker/data:/data
+        - /home/zhujunjie/neo4j-docker/plugins:/plugins
+    environment:
+        - NEO4J_AUTH=neo4j/zhujunjie
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    restart: always

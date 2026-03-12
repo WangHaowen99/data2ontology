@@ -1,0 +1,83 @@
+.data-logic-graph-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    cursor: grab;
+}
+
+.data-logic-graph-container:active {
+    cursor: grabbing;
+}
+
+.data-logic-graph-canvas {
+    width: 100%;
+    height: 100%;
+}
+
+.graph-node-tooltip {
+    position: absolute;
+    width: min(300px, calc(100% - 20px));
+    max-height: 200px;
+    overflow: auto;
+    background: rgba(255, 255, 255, 0.98);
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+    padding: 10px 11px;
+    z-index: 12;
+    pointer-events: none;
+}
+
+.graph-node-tooltip-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.35;
+}
+
+.graph-node-tooltip-label {
+    display: inline-flex;
+    margin-top: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #1d4f91;
+    background: #e8f3ff;
+}
+
+.graph-node-tooltip-empty {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.graph-node-tooltip-list {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.graph-node-tooltip-row {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+}
+
+.graph-node-tooltip-key {
+    font-size: 11px;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.graph-node-tooltip-value {
+    font-size: 12px;
+    color: #0f172a;
+    word-break: break-word;
+    line-height: 1.45;
+}

@@ -1,277 +1,226 @@
-一个自动化数据管道构建工具，用于将结构化数据和非结构化数据自动生成数据管道和 Ontology 原型。
+# data2ontology 本地启动说明
 
-## 功能特性
+本文档说明如何在本地完整启动项目（PostgreSQL + Neo4j + FastAPI + Vite/React）。
 
-- 🔍 **元数据提取**: 自动读取 PostgreSQL 数据库的所有表结构、列信息、约束等
-- 🔗 **关系发现**: 智能检测表间关系（外键约束、命名规则、相似度分析）
-- 🔧 **管道生成**: 自动生成最优 JOIN 路径和数据转换管道
-- 🏷️ **Ontology 生成**: 创建实体类型、属性类型、关系类型的 Ontology 原型
-- 📝 **日志分析** (可选): 从应用日志中提取业务实体引用和操作模式
-- 💻 **代码分析** (可选): 从源代码中提取数据模型定义和 API 端点
-- 🔄 **多源整合**: 将数据库元数据、日志和代码分析结果整合，生成更完善的 Ontology
-- 🕸️ **Neo4j 集成**: 即时将 Ontology 结构导出到 Neo4j 图数据库
-- 📊 **分析报告**: 输出详细的元数据分析和 Ontology 创建报告
+## 1. 环境准备
 
-## 安装
+- Docker Desktop（含 `docker compose`）
+- Python 3.10+（建议 3.11）
+- Node.js 18+（建议 20 LTS）
+- npm
 
-```bash
-cd data2ontology
+关键目录：
+
+- `db/postgres-db/docker-compose.yml`：PostgreSQL 容器配置
+- `db/neo4j/docker-compose.yml`：Neo4j 容器配置
+- `db/*.sql`：数据库导出文件
+- `backend/`：后端代码（FastAPI）
+- `front/`：前端代码（Vite + React）
+
+## 2. 启动 PostgreSQL（Docker Compose）
+
+先检查 `db/postgres-db/docker-compose.yml`。
+
+当前文件中挂载了 Linux 绝对路径：
+
+- `/home/zhujunjie/postgres-docker/postgres-data`
+- `/home/zhujunjie/postgres-docker/init-scripts`
+
+如果你的机器没有这些目录，请改为你本机路径，或改成相对路径（例如 `./postgres-data`、`./init-scripts`）。
+
+启动数据库：
+
+```powershell
+cd db/postgres-db
+docker compose up -d
+docker ps
+```
+
+确认容器 `postgres-db` 正在运行，且端口映射为 `5432:5432`。
+
+## 3. 导入 SQL 数据
+
+仓库内包含 3 个导出文件：
+
+- `db/dump-dev-202602122015.sql`
+- `db/dump-ontology-202602122015.sql`
+- `db/dump-unstructured_data-202602122015.sql`
+
+在项目根目录执行：
+
+```powershell
+docker cp db/dump-dev-202602122015.sql postgres-db:/tmp/dump-dev.sql
+docker cp db/dump-ontology-202602122015.sql postgres-db:/tmp/dump-ontology.sql
+docker cp db/dump-unstructured_data-202602122015.sql postgres-db:/tmp/dump-unstructured_data.sql
+
+docker exec -i postgres-db psql -U root -d postgres -f /tmp/dump-dev.sql
+docker exec -i postgres-db psql -U root -d postgres -f /tmp/dump-ontology.sql
+docker exec -i postgres-db psql -U root -d postgres -f /tmp/dump-unstructured_data.sql
+```
+
+导入后检查：
+
+```powershell
+docker exec -it postgres-db psql -U root -d dev -c "\dt"
+docker exec -it postgres-db psql -U root -d ontology -c "\dt"
+docker exec -it postgres-db psql -U root -d unstructured_data -c "\dt"
+```
+
+如需重置并重新导入：
+
+```powershell
+cd db/postgres-db
+docker compose down -v
+docker compose up -d
+```
+
+然后再执行上面的导入命令。
+
+## 4. 启动 Neo4j（Docker Compose）
+
+本项目“部署本体 / 本体实例化”依赖 Neo4j。
+
+先检查 `db/neo4j/docker-compose.yml`。
+
+当前文件中同样挂载了 Linux 绝对路径：
+
+- `/home/zhujunjie/neo4j-docker/logs`
+- `/home/zhujunjie/neo4j-docker/config`
+- `/home/zhujunjie/neo4j-docker/data`
+- `/home/zhujunjie/neo4j-docker/plugins`
+
+如果你的机器没有这些目录，请改为你本机路径，或改成相对路径。
+
+启动 Neo4j：
+
+```powershell
+cd db/neo4j
+docker compose up -d
+docker ps
+```
+
+可选检查：
+
+```powershell
+docker logs neo4j --tail 50
+```
+
+默认端口：
+
+- `7474`：Neo4j Browser（HTTP）
+- `7687`：Bolt 协议（后端连接端口）
+
+浏览器访问（可选）：
+
+- `http://127.0.0.1:7474`
+
+## 5. 配置并启动后端
+
+### 5.1 安装依赖
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-## 快速开始
+> `backend/requirements.txt` 已包含 `neo4j` Python 驱动，无需额外安装。
 
-### 1. 配置数据库连接
+### 5.2 配置 `backend/.env`
 
-复制环境变量示例文件并修改：
+参考模板（按实际环境修改）：
 
-```bash
-cp .env.example .env
-```
+```env
+OPENAI_API_KEY=your_key
+OPENAI_BASE_URL=https://api.openai.com/v1
+OPENAI_MODEL=gpt-4o-mini
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 
-编辑 `.env` 文件，填入你的 PostgreSQL 连接信息：
+ONTOLOGY_DB_HOST=localhost
+ONTOLOGY_DB_PORT=5432
+ONTOLOGY_DB_NAME=ontology
+ONTOLOGY_DB_USER=root
+ONTOLOGY_DB_PASSWORD=root
+ONTOLOGY_DB_SSLMODE=prefer
+ONTOLOGY_DB_CONNECT_TIMEOUT=5
+ONTOLOGY_DB_STARTUP_MAX_RETRIES=120
+ONTOLOGY_DB_STARTUP_RETRY_INTERVAL=1.5
 
-```ini
-PG_HOST=localhost
-PG_PORT=5439
-PG_DATABASE=your_database
-PG_USER=your_user
-PG_PASSWORD=your_password
-PG_SCHEMA=public
-```
+UNSTRUCTURED_DATA_TARGET_DB_NAME=unstructured_data
 
-### 2. 运行程序
-
-```bash
-python main.py -d your_database -u your_user -P your_password
-```
-
-或使用完整参数：
-
-```bash
-python main.py \
-    --host localhost \
-    --port 5432 \
-    --database your_database \
-    --user your_user \
-    --password your_password \
-    --schema public \
-    --output ./output \
-    --verbose
-```
-
-### 4. 导出到 Neo4j
-
-添加 `--export-neo4j` 参数即可将 Ontology 结构同步到 Neo4j：
-
-```bash
-python main.py -d your_database -u your_user -P your_password --export-neo4j
-```
-
-确保在 `.env` 中配置了 Neo4j 连接信息：
-```ini
 NEO4J_URI=bolt://localhost:7687
 NEO4J_USER=neo4j
-NEO4J_PASSWORD=secret
+NEO4J_PASSWORD=your_password
+NEO4J_DATABASE=neo4j
+NEO4J_CONNECT_TIMEOUT=10
+NEO4J_WRITE_BATCH_SIZE=500
 ```
 
-### 3. 使用非结构化数据分析 (可选)
+请确保 `NEO4J_USER/NEO4J_PASSWORD` 与 `db/neo4j/docker-compose.yml` 里的 `NEO4J_AUTH` 一致。
 
-#### 启用日志分析
+### 5.3 启动后端
 
-从应用日志中提取业务实体引用和操作模式：
-
-```bash
-python main.py -d your_database -u your_user -P your_password \
-    --enable-log-analysis \
-    --log-paths ./logs/app.log \
-    --log-paths ./logs/api.log
+```powershell
+cd backend
+.\.venv\Scripts\Activate.ps1
+uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
 ```
 
-日志分析器会检测:
-- 实体引用（user, order, product 等）
-- CRUD 操作模式
-- 实体间的共现关系
+后端文档地址：
 
-#### 启用代码分析
+- `http://127.0.0.1:8001/docs`
 
-从项目源代码中提取数据模型和 API 端点：
+## 6. 配置并启动前端
 
-```bash
-python main.py -d your_database -u your_user -P your_password \
-    --enable-code-analysis \
-    --code-paths ./src/models \
-    --code-paths ./src/api
+### 6.1 安装依赖
+
+```powershell
+cd front
+npm install
 ```
 
-代码分析器支持:
-- Python (类定义、ORM 模型、FastAPI/Flask 路由)
-- Java (实体类、Spring 注解)
-- JavaScript/TypeScript (类、接口、Express 路由)
+### 6.2 配置 `front/.env`
 
-#### 同时使用多个数据源
-
-结合数据库元数据、日志和代码分析：
-
-```bash
-python main.py -d your_database -u your_user -P your_password \
-    --enable-log-analysis --log-paths ./logs/*.log \
-    --enable-code-analysis --code-paths ./src \
-    --output ./output \
-    --verbose
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8001
 ```
 
-### 4. 查看输出
+### 6.3 启动前端
 
-运行完成后，在 `output/` 目录下会生成：
-
-- `metadata_report.md` - 数据库元数据分析报告
-- `ontology_report.md` - Ontology 创建报告（包含创建原因）
-- `pipeline_report.md` - 数据管道报告
-- `ontology.json` - Ontology 定义（JSON 格式）
-- `pipelines.sql` - 生成的 SQL 查询
-
-## 命令行参数
-
-| 参数 | 简写 | 默认值 | 描述 |
-|------|------|--------|------|
-| `--host` | `-h` | localhost | PostgreSQL 主机地址 |
-| `--port` | `-p` | 5432 | PostgreSQL 端口 |
-| `--database` | `-d` | *必填* | 数据库名称 |
-| `--user` | `-u` | *必填* | 数据库用户名 |
-| `--password` | `-P` | *必填* | 数据库密码 |
-| `--schema` | `-s` | public | 要分析的 Schema |
-| `--output` | `-o` | ./output | 输出目录 |
-| `--env-file` | `-e` | .env | 环境变量文件路径 |
-| `--enable-log-analysis` | | false | 启用日志分析 |
-| `--log-paths` | | | 日志文件路径（可多次指定） |
-| `--enable-code-analysis` | | false | 启用代码分析 |
-| `--code-paths` | | | 代码目录路径（可多次指定） |
-| `--export-neo4j` | | false | 导出到 Neo4j |
-| `--verbose` | `-v` | false | 详细输出 |
-
-## 编程接口
-
-也可以通过 Python 代码调用：
-
-```python
-from src.config import DatabaseConfig, AnalysisConfig, OutputConfig, AppConfig
-from main import run_from_config
-
-config = AppConfig(
-    database=DatabaseConfig(
-        host="localhost",
-        port=5432,
-        database="your_database",
-        user="your_user",
-        password="your_password",
-    ),
-    analysis=AnalysisConfig(schemas=["public"]),
-    output=OutputConfig(output_dir="./output"),
-)
-
-result = run_from_config(config)
-
-# 访问结果
-metadata = result["metadata"]
-ontology = result["ontology"]
-pipelines = result["pipelines"]
-datasets = result["datasets"]
+```powershell
+cd front
+npm run dev
 ```
 
-## 关系检测方法
+前端默认地址：
 
-### 1. 外键约束 (高置信度 - 100%)
+- `http://127.0.0.1:5173`
 
-直接从数据库约束中提取，最可靠的关系来源。
+## 7. 推荐启动顺序
 
-### 2. 命名规则 (中置信度 - 80%)
+1. 启动 PostgreSQL 并导入 SQL
+2. 启动 Neo4j（确保 `7687` 可连接）
+3. 启动后端（`8001`）
+4. 启动前端（`5173`）
 
-检测列名模式，例如：
-- `user_id` → `users` 表
-- `category_fk` → `categories` 表
-- `orderId` → `orders` 表
+## 8. Neo4j 相关使用说明
 
-### 3. 相似度分析 (低置信度 - 60%)
+- 在“本体建模”发布版本后，点击“部署本体”会将所选版本实例化并写入 Neo4j。
+- “本体实例化”页面会从 Neo4j 查询图数据并渲染。
+- 如果部署时报连接错误，优先检查：
+  - `backend/.env` 的 `NEO4J_URI / NEO4J_USER / NEO4J_PASSWORD`
+  - Neo4j 容器是否运行
+  - `7687` 端口是否被占用或被防火墙拦截
 
-基于列名和数据类型的相似度分析，用于发现潜在关系。
+## 9. 常见问题
 
-## Ontology 类型映射
-
-| PostgreSQL 类型 | Ontology 类型 |
-|----------------|---------------|
-| integer, int4, smallint | Integer |
-| bigint, int8 | Long |
-| numeric, decimal, money | Decimal |
-| real, float4, double precision | Double |
-| boolean | Boolean |
-| varchar, text, char | String |
-| timestamp, timestamptz | Timestamp |
-| date | Date |
-| json, jsonb | Object |
-| bytea | Binary |
-| point, geometry, geography | GeoLocation |
-
-## 项目结构
-
-```
-auto_pipeline_builder/
-├── src/
-│   ├── __init__.py
-│   ├── config.py              # 配置管理
-│   ├── metadata_extractor.py  # 元数据提取
-│   ├── relationship_analyzer.py # 关系分析
-│   ├── pipeline_builder.py    # 管道构建
-│   ├── ontology_generator.py  # Ontology 生成
-│   ├── report_generator.py    # 报告生成
-│   └── models/
-│       ├── __init__.py
-│       ├── metadata.py        # 元数据模型
-│       ├── ontology.py        # Ontology 模型
-│       └── pipeline.py        # 管道模型
-├── tests/                     # 测试文件
-├── output/                    # 输出目录
-├── main.py                    # 主入口
-├── requirements.txt
-├── .env.example
-└── README.md
-```
-
-## 示例输出
-
-### 元数据分析报告
-
-```markdown
-# 数据库元数据分析报告
-
-## 统计摘要
-- 表总数: 15
-- 列总数: 87
-- 外键约束: 12
-- 检测到的关系: 18
-
-## 表详情
-### users
-- id: integer (PK)
-- name: varchar(100)
-- email: varchar(255) (UNIQUE)
-- created_at: timestamp
-```
-
-### Ontology 报告
-
-```markdown
-# Ontology 创建报告
-
-## Users 实体类型
-来源表: public.users
-创建原因: 表 'users' 代表业务实体；包含 4 个属性；使用 'id' 作为唯一标识
-
-## Order → User 关系
-创建原因: 外键约束 orders.user_id 引用 users.id，表示订单和用户的归属关系
-置信度: 100% (外键约束)
-```
-
-## 许可证
-
-MIT License
+- 后端连接 PostgreSQL 失败：
+  - 确认 `postgres-db` 容器在运行
+  - 确认 `backend/.env` 中 PostgreSQL 配置与容器一致
+- 后端连接 Neo4j 失败：
+  - 确认 Neo4j 服务已启动
+  - 确认 `NEO4J_PASSWORD` 与 compose 中 `NEO4J_AUTH` 设置一致
+- 前端请求接口失败：
+  - 确认 `front/.env` 的 `VITE_API_BASE_URL` 指向 `http://127.0.0.1:8001`
+  - 确认后端 `http://127.0.0.1:8001/docs` 可访问

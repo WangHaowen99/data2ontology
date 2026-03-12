@@ -1,0 +1,262 @@
+.sidebar {
+    width: 250px;
+    background-color: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    transition: width 0.3s ease;
+    flex-shrink: 0;
+}
+
+.sidebar.collapsed {
+    width: 50px;
+}
+
+.sidebar-header {
+    height: 60px;
+    /* Increased from 50px for more breathing room */
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    /* Increased horizontal padding */
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+}
+
+.app-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+    padding-right: 8px;
+}
+
+.app-brand-icon {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+.app-title {
+    font-weight: 700;
+    font-size: 19px;
+    line-height: 1.2;
+    color: var(--text);
+    letter-spacing: 0;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    display: block;
+    font-family: 'IBM Plex Sans', 'Source Sans 3', 'Noto Sans', 'Segoe UI', sans-serif;
+}
+
+.sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+    padding-top: 8px;
+    /* Reduced from 16px to bring first item closer */
+}
+
+.sidebar-footer {
+    min-height: 64px;
+    height: auto;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    background-color: var(--surface-muted);
+}
+
+.version {
+    font-size: 0.8rem;
+    color: var(--text-subtle);
+}
+
+.footer-hint {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--text-subtle);
+    white-space: nowrap;
+}
+
+.footer-model-api {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Override Blueprint Menu styles (sidebar scope only) */
+.sidebar .bp5-menu {
+    background: transparent;
+    padding: 8px;
+    /* Add some overall padding to the menu container */
+    color: var(--text);
+}
+
+
+.sidebar .bp5-menu-item {
+    margin: 4px 0 !important;
+    /* Balanced vertical spacing */
+    padding: 12px 16px !important;
+    /* Reduced from 16px 20px, but still spacious */
+    border-radius: 6px;
+    /* Softer corners */
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 14px;
+    /* 14px vs 18px title creates clear hierarchy */
+    transition: all 0.2s ease-in-out;
+    /* Smooth transitions */
+    line-height: 1.5;
+}
+
+.sidebar .bp5-menu-item:hover {
+    background-color: var(--surface-muted);
+    color: var(--text);
+    transform: translateX(2px);
+    /* Subtle movement on hover */
+}
+
+.sidebar .bp5-menu-item > .bp5-menu-item-icon {
+    margin-left: -3px;
+    margin-right: 15px !important;
+}
+
+.sidebar.collapsed .bp5-menu-item > .bp5-menu-item-icon {
+    margin-left: 0;
+    margin-right: 0 !important;
+}
+
+.sidebar-menu-mask-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+    background-color: var(--accent-strong);
+}
+
+.sidebar .bp5-menu-item:hover .sidebar-menu-mask-icon,
+.sidebar .bp5-menu-item.bp5-active .sidebar-menu-mask-icon,
+.sidebar .bp5-menu-item:active .sidebar-menu-mask-icon {
+    background-color: var(--accent-strong);
+}
+
+.sidebar .bp5-menu-item.bp5-active,
+.sidebar .bp5-menu-item:active {
+    background-color: var(--accent) !important;
+    color: var(--text) !important;
+    font-weight: 600;
+}
+
+.sidebar .bp5-menu-item.bp5-active .bp5-icon {
+    color: var(--text);
+}
+
+.sidebar .bp5-menu-item.sidebar-submenu-item {
+    padding-left: 42px !important;
+}
+
+.workspace-panel {
+    padding: 10px 10px 8px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--surface) 0%, var(--surface-muted) 100%);
+}
+
+.workspace-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-subtle);
+    margin-bottom: 8px;
+}
+
+.workspace-select-wrap select {
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+}
+
+.workspace-dialog-add-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.workspace-dialog-list {
+    max-height: 380px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.workspace-dialog-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-muted);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.workspace-item-main {
+    min-width: 0;
+}
+
+.workspace-item-name {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.workspace-item-actions {
+    display: inline-flex;
+    gap: 8px;
+}
+
+.model-api-dialog-tip {
+    margin-bottom: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-subtle);
+}
+
+.model-api-dialog-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.model-api-field {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 6px;
+    align-items: center;
+}
+
+.model-api-field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-subtle);
+    letter-spacing: 0.3px;
+}
+
+.sidebar.collapsed .sidebar-footer {
+    min-height: 50px;
+    padding: 0 6px;
+    justify-content: center;
+}

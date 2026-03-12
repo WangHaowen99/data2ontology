@@ -1,0 +1,38 @@
+.main-layout {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+}
+
+.content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--bg);
+    position: relative;
+}
+
+main {
+    flex: 1;
+    overflow-y: auto;
+    /* padding: 20px; Removed to prevent double padding with page-container */
+}
+
+.page-container {
+    padding: 10px;
+    /* Reduced from 20px for minimal edges */
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.page-card {
+    flex: 1;
+    /* margin-top: 20px; Removed to bring card closer to breadcrumbs */
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    box-shadow: var(--shadow-1);
+}
